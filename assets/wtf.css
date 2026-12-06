@@ -15,3 +15,6 @@ h1,td,.prod h3,.lede{overflow-wrap:anywhere}
 blockquote cite{display:block;font-style:normal;margin-top:6px}
 .brand{white-space:nowrap}@media(max-width:480px){.nav .brand{font-size:1.15rem}}
 .resbar{display:block}
+/* Header mark (stacked TF), same sizes as MTD Finder */
+.nav .brand{display:inline-flex;align-items:center;gap:10px}.brand .mark{width:34px;height:34px;flex:none;display:block}@media(max-width:520px){.brand .mark{width:30px;height:30px}.nav .brand{gap:9px}}
+@media(max-width:380px){.nav{padding-left:16px}.brand .mark{width:26px;height:26px}.nav .brand{gap:7px;font-size:1.02rem}}
