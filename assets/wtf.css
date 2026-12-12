@@ -18,3 +18,11 @@ blockquote cite{display:block;font-style:normal;margin-top:6px}
 /* Header mark (stacked TF), same sizes as MTD Finder */
 .nav .brand{display:inline-flex;align-items:center;gap:10px}.brand .mark{width:34px;height:34px;flex:none;display:block}@media(max-width:520px){.brand .mark{width:30px;height:30px}.nav .brand{gap:9px}}
 @media(max-width:380px){.nav{padding-left:16px}.brand .mark{width:26px;height:26px}.nav .brand{gap:7px;font-size:1.02rem}}
+
+/* Space below the floating header, anchor offset, back-to-top button (12 Dec 2026) */
+#main{padding-top:48px}@media(max-width:600px){#main{padding-top:34px}}
+[id]{scroll-margin-top:96px}
+.totop{position:fixed;right:20px;bottom:var(--totop-b,20px);z-index:35;width:46px;height:46px;border-radius:999px;display:grid;place-items:center;background:rgba(255,252,246,.88);backdrop-filter:saturate(1.3) blur(16px);border:1px solid var(--line);color:var(--ink);box-shadow:0 12px 30px -18px rgba(14,27,38,.35);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s}
+.totop.show{opacity:1;visibility:visible;transform:none}.totop:hover{background:var(--paper)}
+.totop:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.totop{right:12px;width:40px;height:40px;background:var(--paper);backdrop-filter:none}}
