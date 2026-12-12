@@ -76,14 +76,14 @@ META={"":("Waste Tracking Finder: digital waste tracking software",None),
  "scotland-ni-1-january-2027/":("Digital waste tracking in Scotland and NI: 1 Jan 2027",None),
  "carriers-brokers-dealers-2027/":("Waste tracking for carriers and brokers: Oct 2027 plan",None),
  "penalties/":("Waste tracking penalties: £1,000 fixed, unlimited variable",None)}
-def page(path,title,desc,body,ld=None,kind="WebPage",sitemap=True,notfound=False,noindex=False):
+def page(path,title,desc,body,ld=None,kind="WebPage",sitemap=True,notfound=False,noindex=False,modified=None):
     if path in META:
         title=META[path][0] or title;desc=META[path][1] or desc
     elif len(title)>60 and title.endswith(" | Waste Tracking Finder"):title=title[:-len(" | Waste Tracking Finder")]
     depth=path.count("/");pre="/" if notfound else "../"*depth
     url=f"{SITE}/{path}"
     g=[{"@type":"Organization","@id":SITE+"/#org","name":"Sno Automations","alternateName":"Waste Tracking Finder","url":SITE+"/","founder":{"@type":"Person","name":"Matthew Snow"},"address":{"@type":"PostalAddress","streetAddress":"The Bristol Office, 2nd Floor, 5 High Street, Westbury-on-Trym","addressLocality":"Bristol","postalCode":"BS9 3BY","addressCountry":"GB"},"description":f"Waste Tracking Finder is run by {ENTITY}, a UK sole trader."},{"@type":"WebSite","@id":SITE+"/#site","name":"Waste Tracking Finder","url":SITE+"/","inLanguage":"en-GB","publisher":{"@id":SITE+"/#org"}}]
-    if not notfound:g.append({"@type":kind,"name":title,"url":url,"dateModified":(PRIVACY_UPDATED if path == "privacy/" else LEGAL_UPDATED if path == "terms/" else UPDATED),"isPartOf":{"@id":SITE+"/#site"}})
+    if not notfound:g.append({"@type":kind,"name":title,"url":url,"dateModified":(modified or (PRIVACY_UPDATED if path == "privacy/" else LEGAL_UPDATED if path == "terms/" else UPDATED)),"isPartOf":{"@id":SITE+"/#site"}})
     lds=[{"@context":"https://schema.org","@graph":g}]+([ld] if ld else [])
     nav="".join(f"<li><a href='{pre}{h}'{' aria-current=\"page\"' if h==path else ''}>{t}</a></li>" for h,t in NAV)
     robots="<meta name='robots' content='noindex'>" if (PREVIEW or notfound or noindex) else ""
@@ -227,6 +227,132 @@ guide("penalties/","Digital waste tracking penalties: £1,000 fixed and unlimite
  "<p>GOV.UK lists these possible outcomes: “compliance notice”, “enforcement cost recovery notice”, “variable monetary penalty of an unlimited amount”, “fixed monetary penalty of £1,000” and “criminal prosecution and, if convicted, an unlimited fine” (<a href='"+CHECK+"'>source</a>).</p>"+
  q("You could also face up to 2 years in prison if you knowingly make false or misleading statements or records to regulators.",CHECK,"Digital waste tracking: check if you need to report the waste you receive")+
  q("If you receive a notice of intention to serve a monetary penalty, you have 28 days to submit a written objection to your regulator.",CHECK,"Digital waste tracking: check if you need to report the waste you receive"))
+# ---- Waste carrier permits (D-035, with D-041 as a separate section). Drafted 12 Dec 2026; HELD, not pushed. Needs Matthew's yes to publish.
+PERMITS_CHECKED="2026-12-12"
+PP="https://www.gov.uk/government/publications/reforming-the-waste-carrier-broker-and-dealer-system/reforming-the-waste-carrier-broker-and-dealer-system"
+SI="https://www.legislation.gov.uk/uksi/2026/873/made"
+SI1="https://www.legislation.gov.uk/uksi/2026/873/regulation/1/made"
+SI28="https://www.legislation.gov.uk/uksi/2026/873/regulation/28/made"
+SI30="https://www.legislation.gov.uk/uksi/2026/873/regulation/30/made"
+EM="https://www.legislation.gov.uk/uksi/2026/873/pdfs/uksiem_20260873_en_001.pdf"
+REG24="https://www.legislation.gov.uk/uksi/2011/988/regulation/24"
+REGPG="https://www.gov.uk/register-renew-waste-carrier-broker-dealer-england"
+PUBREG="https://environment.data.gov.uk/public-register/view/search-waste-carriers-brokers"
+EAOPEN="https://www.gov.uk/search/policy-papers-and-consultations?organisations%5B%5D=environment-agency&content_store_document_type%5B%5D=open_consultations"
+WEX="https://www.gov.uk/government/publications/waste-exemptions-how-to-choose-register-and-pay/waste-exemptions-new-rules-from-january-2027"
+WEXC="https://www.gov.uk/government/collections/waste-exemption-guides"
+MR34="https://www.gov.uk/government/consultations/metal-recycling-facilities-standard-rules-consultation-34"
+NRW="https://naturalresourceswales.gov.uk/permits-and-permissions/waste-permitting/register-as-a-waste-carrier-broker-or-dealer/?lang=en"
+SEPA="https://www.sepa.org.uk/regulation/authorisations/easr-authorisations/make-an-application/transporting-waste-or-acting-as-a-broker-or-dealer-of-waste/"
+DAERA="https://www.daera-ni.gov.uk/articles/registration-carriers-and-brokers"
+DOC="https://www.gov.uk/government/publications/waste-duty-of-care-code-of-practice"
+def qs(text,src,label,host="GOV.UK"):return f"<blockquote>“{E(text)}”<cite class='small'>Source: <a href='{src}'>{E(label)}</a> ({host})</cite></blockquote>"
+PPL="Reforming the waste carrier, broker and dealer system"
+PERMITS_BODY=(
+"<section class='wrap narrow'><span class='eyebrow'>Guide · England</span><span class='tag warn-tag'>In law. Guidance and fees not published yet</span>"
+"<h1>Waste carrier permits in England: <em>expected July 2027</em></h1>"
+"<p class='small'>Last checked against GOV.UK and legislation.gov.uk on 12 December 2026. Not legal advice; check your duties with the Environment Agency.</p>"
+"<h2>The short version</h2><ul>"
+f"<li>England is replacing waste carrier, broker and dealer registration with a ‘standard rules’ environmental permit or a registered exemption (<a href='{PP}'>Defra policy paper</a>; <a href='{SI}'>SI 2026/873</a>).</li>"
+f"<li>The regulations were made on 22 July 2026. Working from their commencement wording, we expect the main rules to start on 22 July 2027. GOV.UK does not state that date. The working is <a href='#start'>below</a>.</li>"
+f"<li>Today, GOV.UK's <a href='{REGPG}'>register or renew page</a> still tells carriers, brokers and dealers in England to register.</li>"
+f"<li>Defra says upper tier registrants switch when their registration is due for renewal, and lower tier registrants within 12 months of the system going live (<a href='{PP}'>policy paper</a>).</li>"
+"<li>The Environment Agency has not published application guidance or fees yet. See the box below.</li>"
+"<li>Wales, Scotland and Northern Ireland have their own rules.</li></ul>"
+"<h2>Not yet published, last checked 12 December 2026</h2>"
+"<div class='warn'><strong>As of 12 December 2026, these are not published:</strong><ul>"
+f"<li><strong>Environment Agency guidance on how to apply</strong> for a permit or register an exemption. The explanatory memorandum to the regulations says the Environment Agency will publish it before the rules start (<a href='{EM}'>paragraph 8.2</a>).</li>"
+f"<li><strong>Permit and exemption fees.</strong> Defra says the Environment Agency will consult on charges separately (<a href='{PP}'>policy paper</a>). On 12 December 2026 we found no such consultation among the Environment Agency's <a href='{EAOPEN}'>open consultations on GOV.UK</a>.</li>"
+f"<li><strong>The detail of the standard rules permits</strong>, such as the risk levels, volume limits and competence modules. Defra says these will come in a later Environment Agency consultation (<a href='{PP}'>policy paper</a>).</li></ul>"
+f"<p>Until then, today's registration fees still apply (see <a href='#costs'>what it costs today</a>). We will update this page when any of these appear.</p></div>"
+"<h2 id='start'>When do the new rules start?</h2>"
+f"<p>No GOV.UK page gives a calendar date, so here is our working. The regulations were made on 22 July 2026 (<a href='{SI}'>SI 2026/873</a>). Regulation 1(2) says:</p>"
++qs("This regulation and regulations 2, 27 to 31 come into force on the 21st day after the day on which the Regulations are made and the remainder of the Regulations come into force at the end of the period of 12 months beginning with the day on which these Regulations are made.",SI1,"SI 2026/873, regulation 1","legislation.gov.uk")+
+"<p>Counting from 22 July 2026, the 21st day after is 12 August 2026, and a period of 12 months beginning on 22 July 2026 ends at the end of 21 July 2027. On that reading the main rules start on 22 July 2027. This is our arithmetic, not an official statement, so check the date with the Environment Agency.</p>"
+"<table class='facts'><tbody>"
+f"<tr><th scope='row'>22 Jul 2026</th><td>The regulations were made (<a href='{SI}'>SI 2026/873</a>).</td></tr>"
+f"<tr><th scope='row'>12 Aug 2026 (our working)</th><td>The transitional rules in regulations 27 to 31 came into force (<a href='{SI1}'>regulation 1(2)</a>).</td></tr>"
+f"<tr><th scope='row'>22 Jul 2027 (our working)</th><td>The remaining rules, including the permit and registered exemption system, start (<a href='{SI1}'>regulation 1(2)</a>).</td></tr>"
+"</tbody></table>"
+"<h2>What replaces what</h2>"
+f"<p>Defra's policy paper says registrations will be replaced with “a ‘standard rules’ environmental permit or a registered exemption”. There will be three permit types: waste controller only, waste transporter only, and a combined controller-transporter permit (<a href='{PP}'>policy paper</a>). Defra's examples:</p><ul>"
+f"<li><strong>Transporters:</strong> hauliers, contractors and delivery drivers.</li><li><strong>Controllers:</strong> brokers, dealers, consultants and waste sites.</li><li><strong>Controller-transporters:</strong> skip companies, waste collection companies and waste sites that also transport waste.</li></ul>"
+f"<p>Permits will last 3 years, and registered exemptions will need re-registering every 3 years (<a href='{PP}'>policy paper</a>). Which one applies depends on what you do, how much, and what waste. The policy paper says the Environment Agency will consult on volume limits, so we do not list them here.</p>"
+"<h2>Who switches, and when</h2>"
+"<h3>Upper tier</h3>"
++qs("Once the new system is ‘live’, those with an existing upper-tier registration will be required to apply for the relevant permit when their registration is due for renewal, thereby naturally creating a staggered approach over 3 years.",PP,PPL)+
+f"<p>The policy paper says the Environment Agency will notify upper-tier registrants. The regulations say other registrants need a permit or registered exemption “on the day after the date on which that carrier, broker or dealer’s registration was scheduled to expire” (<a href='{SI28}'>regulation 28(2)</a>).</p>"
+"<h3>Lower tier</h3>"
++qs("Those with existing lower tier-registrations, where there is no requirement to renew, and who will be required to either register an exemption or apply for a permit, must do so within 12 months of the system going ‘live’. After this time, their lower-tier registration will cease to exist.",PP,PPL)+
+f"<p>The regulations word this differently. Regulation 28(1) covers a “specified person”, who “is not required to do so until the end of the period of 12 months beginning with the day on which Part 2 of these Regulations comes into force” (<a href='{SI28}'>regulation 28(1)</a>). The definition of “specified person” is in <a href='{REG24}'>regulation 24(5) of the Waste (England and Wales) Regulations 2011</a>. It includes charities and voluntary organisations, waste collection and disposal authorities, carriers that only transport waste they produced themselves (except construction or demolition waste), and carriers of only animal by-products, mine or quarry waste or agricultural waste.</p>"
+f"<p>We have not found official guidance saying that “lower tier” and “specified person” are exactly the same group, so check which applies to you with the Environment Agency. If Part 2 starts on 22 July 2027 as above, 12 months from then runs to the end of 21 July 2028 on our working. That is not an official deadline.</p>"
+"<h3>New applicants, and a few other cases</h3>"
++qs("New applicants (who do not already hold an upper- or lower-tier registration) will be required to apply for a permit or register an exemption (whichever is applicable) from the date the new system goes live.",PP,PPL)+
+f"<p>Regulation 28(3) also says some carriers who are not required to be registered today must have a permit or registered exemption on the day Part 2 starts, if the new rules require one of them (<a href='{SI28}'>regulation 28(3)</a>). Regulation 30 covers timing. If you apply more than three months before your compliance date, your registration stays in force while the application is decided. If you apply later, it stays in force only until the earlier of the decision and your compliance date (<a href='{SI30}'>regulation 30</a>).</p>"
+"<h2>Getting a permit: what Defra has said so far</h2><ul>"
+f"<li>The 3-year permits will need “a single, up-front payment”, made up of an application fee and a subsistence fee (<a href='{PP}'>policy paper</a>).</li>"
+f"<li>“Mandatory technical competence will be introduced for the permit holder and any nominated persons within the business”, with two routes: individual and workplace based (<a href='{PP}'>policy paper</a>).</li>"
+f"<li>For the individual route, Defra's current expectation is an e-learning course and then an in-person test, similar to the current CIWM (WAMITAB) assessment for site permits, although the content may differ (<a href='{PP}'>policy paper</a>). That is not final.</li>"
+f"<li>The regulator will not grant a permit to someone it thinks will not operate in line with it. That may include people with more serious unspent convictions (<a href='{PP}'>policy paper</a>).</li></ul>"
++qs("Further detail on the types of standard rules permits and the conditions of these will be outlined in a subsequent Environment Agency consultation.",PP,PPL)+
+"<h2 id='costs'>What it costs today</h2>"
+f"<p>These are today's registration fees, which still apply until the new system starts (<a href='{REGPG}'>GOV.UK</a>):</p><ul>"
+"<li>Registering costs £191.02. It is usually free if you only transport waste you produce yourself.</li>"
+"<li>Renewing an upper tier registration, every 3 years, costs £130.25. Lower tier registrations do not need renewing.</li>"
+"<li>Changing what your organisation does costs £49.62.</li></ul>"
+f"<p>Permit and exemption fees have not been published. Defra says they will be proportionate to the size and activities of the business, and that the Environment Agency will consult on them separately before they are final (<a href='{PP}'>policy paper</a>).</p>"
+"<h2>Wales, Scotland and Northern Ireland</h2>"
+f"<p>GOV.UK says there is a different process for registering in Northern Ireland, Scotland and Wales (<a href='{REGPG}'>register or renew page</a>). The explanatory memorandum to SI 2026/873 says the existing registration regime “continues to apply in relation to Wales” (<a href='{EM}'>paragraph 6.5</a>). For the other nations, go to the regulator:</p><ul>"
+f"<li>Wales: <a href='{NRW}'>Natural Resources Wales, register or renew as a waste carrier, broker or dealer</a></li>"
+f"<li>Scotland: <a href='{SEPA}'>SEPA, transporting waste or acting as a broker or dealer of waste</a></li>"
+f"<li>Northern Ireland: <a href='{DAERA}'>DAERA, registration of carriers and brokers</a></li></ul>"
+"<h2>Checking a carrier</h2>"
+f"<p>If you hire someone to take your waste, the register is the place to check. GOV.UK says registered carriers, brokers and dealers appear in the public register (<a href='{REGPG}'>GOV.UK</a>), which you can search on the <a href='{PUBREG}'>public register of waste carriers, brokers and dealers</a>. Its own warning reads:</p>"
++qs("You could be fined if you give your waste to someone who is not registered to take it.",PUBREG,"Register of Waste Carriers, Brokers and Dealers","Environment Agency public registers")+
+f"<p>Waste producers have a duty of care for their waste (<a href='{PP}'>policy paper</a>). The statutory guidance is the <a href='{DOC}'>waste duty of care code of practice</a>.</p>"
+"<h2>Not the same as digital waste tracking</h2>"
+f"<p>Permits are about who may carry or arrange waste (<a href='{PP}'>policy paper</a>). Digital waste tracking is a separate duty about reporting waste you receive (<a href='{CHECK}'>GOV.UK</a>). For waste collectors, Defra's plan for the tracking service is October 2027, and that is a plan, not a legal duty yet (<a href='{DEV}'>Defra policy paper</a>). See our guide to <a href='../carriers-brokers-dealers-2027/'>carriers, brokers and dealers and digital waste tracking</a>, or <a href='../what-is-digital-waste-tracking/'>what digital waste tracking is</a>. To compare tracking software, see the <a href='../software/'>full A to Z list</a>.</p>"
+"<h2 id='exemptions'>Waste exemptions are changing too: a separate change</h2>"
+f"<p>This is a different change from the carrier rules above. GOV.UK says a waste exemption is “a waste management activity that is exempt from needing an environmental permit” (<a href='{WEXC}'>waste exemption guides</a>). It is not the new “registered exemption” for carriers, brokers and dealers. GOV.UK's page on the changes covers England only; exemption holders in Wales, Scotland and Northern Ireland are not affected (<a href='{WEX}'>GOV.UK</a>).</p><ul>"
+f"<li><strong>6 January 2027:</strong> the reforms, approved by Parliament, come into force.</li>"
+f"<li><strong>6 April 2027:</strong> exemptions T8 (mechanically treating end-of-life tyres), T9 (recovering scrap metal) and U16 (using depolluted end-of-life vehicles for parts) are withdrawn, and you need a permit instead. You can keep working under the exemption while a permit application is processed, if you applied before 6 April 2027. T9 holders who need more time can see RPS 385 and notify the Environment Agency.</li>"
+f"<li><strong>6 July 2027:</strong> if you have more than one exemption at a site, storage for each waste type is limited to the lowest amount in those exemptions. Operators with waste operation or installation permits, and exemptions technically connected to the permitted activity, must vary the permit to include them, or stop the exempt activities.</li></ul>"
+f"<p>All of the above is from <a href='{WEX}'>GOV.UK: Waste exemptions, new rules from January 2027</a> (updated 9 December 2026).</p>"
+f"<p>The Environment Agency is also consulting on proposed changes to standard rules permits for metal recycling facilities. The consultation opened on 1 December 2026 and closes on 9 February 2027 (<a href='{MR34}'>GOV.UK</a>). If you work in scrap metal or vehicle dismantling, our <a href='../scrapyards-metal/'>scrap metal software list</a> is the part of this site most likely to be relevant to you.</p>"
+"<h2>Questions</h2>"
+"<h3>Do I need a waste carrier permit now?</h3>"
+f"<p>Not yet, as far as GOV.UK's pages show. Its <a href='{REGPG}'>register or renew page</a> still describes registration, and the main permit rules start on the date worked out above. Check your own position with the Environment Agency.</p>"
+"<h3>When do the new rules start?</h3>"
+f"<p>We expect 22 July 2027, from the commencement wording of <a href='{SI1}'>SI 2026/873</a>. GOV.UK does not state a date. See <a href='#start'>our working</a>.</p>"
+"<h3>Will I need a permit or a registered exemption?</h3>"
+f"<p>It depends on what you do. Defra's policy paper gives examples: farmers transporting their own agricultural waste will only need a registered exemption, while companies transporting agricultural waste for others will need a permit. It also says volume limits will come from the Environment Agency's consultation (<a href='{PP}'>policy paper</a>). Those limits are not published yet.</p>"
+"<h3>What happens to my upper tier registration?</h3>"
+f"<p>Defra says you will need to apply for the relevant permit when your registration is due for renewal, and that the Environment Agency will notify upper tier registrants (<a href='{PP}'>policy paper</a>).</p>"
+"<h3>What about lower tier?</h3>"
+f"<p>Defra says lower tier registrants must register an exemption or apply for a permit within 12 months of the system going live (<a href='{PP}'>policy paper</a>). The regulations use the term “specified person”; see <a href='#start'>above</a>.</p>"
+"<h3>How much will a permit cost?</h3>"
+f"<p>The fees have not been published. Today's registration fees are listed <a href='#costs'>above</a> (<a href='{REGPG}'>GOV.UK</a>).</p>"
+"<h3>Will I need a qualification?</h3>"
+f"<p>Defra says mandatory technical competence will be introduced for the permit holder and nominated persons, with two routes. The details are due in a later consultation (<a href='{PP}'>policy paper</a>).</p>"
+"<h3>Does this apply in Wales, Scotland and Northern Ireland?</h3>"
+f"<p>The permit system described here is for England. The explanatory memorandum says the existing registration regime continues in Wales (<a href='{EM}'>paragraph 6.5</a>), and GOV.UK says Scotland and Northern Ireland have different processes (<a href='{REGPG}'>GOV.UK</a>). Regulator pages: <a href='{NRW}'>Wales</a>, <a href='{SEPA}'>Scotland</a> and <a href='{DAERA}'>Northern Ireland</a>.</p>"
+"<h3>How do I check a carrier is registered?</h3>"
+f"<p>Use the <a href='{PUBREG}'>public register</a>.</p>"
+"<h2>Sources and last checked</h2>"
+"<p class='small'>All checked on 12 December 2026. Nothing on this page is legal advice. This site is independent and is not run by Defra, the Environment Agency or any regulator; see our <a href='../disclaimer/'>disclaimer</a> and <a href='../about-methodology/'>how we check things</a>.</p><ul class='small'>"
+f"<li><a href='{PP}'>Reforming the waste carrier, broker and dealer system</a> (Defra policy paper, published 22 August 2025)</li>"
+f"<li><a href='{SI}'>The Environmental Permitting (Waste Controlling or Transporting) and Relevant Functions of Primary Authorities (Amendment) (England) Regulations 2026</a> (SI 2026/873, made 22 July 2026)</li>"
+f"<li><a href='{EM}'>Explanatory memorandum to SI 2026/873</a> (PDF)</li>"
+f"<li><a href='{REG24}'>Waste (England and Wales) Regulations 2011, regulation 24</a></li>"
+f"<li><a href='{REGPG}'>Register or renew as a waste carrier, broker or dealer</a> (GOV.UK)</li>"
+f"<li><a href='{PUBREG}'>Public register of waste carriers, brokers and dealers</a> (Environment Agency)</li>"
+f"<li><a href='{EAOPEN}'>Open Environment Agency consultations</a> (GOV.UK)</li>"
+f"<li><a href='{WEX}'>Waste exemptions: new rules from January 2027</a> and <a href='{WEXC}'>waste exemption guides</a> (GOV.UK)</li>"
+f"<li><a href='{MR34}'>Metal recycling facilities: standard rules consultation 34</a> (GOV.UK)</li>"
+f"<li><a href='{DOC}'>Waste duty of care code of practice</a> (GOV.UK)</li>"
+f"<li><a href='{CHECK}'>Digital waste tracking: check if you need to report the waste you receive</a> and <a href='{DEV}'>Developing the digital waste tracking service</a> (GOV.UK)</li></ul>"
+"<p><a class='btn' href='../'>Find software</a></p></section>")
+page("waste-carrier-permits/","Waste carrier permits in England: expected July 2027 | Waste Tracking Finder","England is replacing waste carrier registration with permits and registered exemptions. What is in law, what is not published yet. Checked 12 Dec 2026.",PERMITS_BODY,kind="Article",modified=PERMITS_CHECKED)
 def simple(path,title,desc,eyebrow,h1,body):page(path,title,desc,f"<section class='wrap narrow prose'><span class='eyebrow'>{eyebrow}</span><h1>{h1}</h1>{body}</section>")
 simple("about-methodology/","How we build the list: methodology | Waste Tracking Finder","How Waste Tracking Finder sources, orders and checks its listings.","About","How we build <em>the list</em>",
  f"<p>Waste Tracking Finder is independent. It's run by {ENTITY} and is not run by, affiliated with or endorsed by Defra or any regulator. We never describe a product as “approved by Defra”; we say it is on GOV.UK's list of software providers.</p><h2>Source</h2><p>Every product and provider comes from GOV.UK's <a href='{LIST}'>Report receipt of waste: choose a software provider</a>, list updated {dtxt(LIST_DATE)} ({N} products, {NPROV} providers); we last checked our copy against it on {dtxt(datetime.date.fromisoformat(UPDATED))}. Names are shown exactly as GOV.UK writes them. If GOV.UK removes a product, we remove it.</p><h2>What we add</h2><ul><li><strong>Site type</strong> ({TYPED} of {N}): our reading of the product's name or its vendor's website, last updated 16 Nov 2026. {N-TYPED} are “Other / not yet categorised” and don't appear in any type filter.</li><li><strong>Websites</strong> ({URLS} of {N}): found by hand and checked on 19 Oct 2026, with further checks on 16 Nov 2026. Some are the provider's company site. Where we haven't found one, we link to GOV.UK's list rather than guess.</li><li><strong>Prices</strong> ({PRICED} of {N}): only prices we read on the vendor's own site, as shown (VAT as stated), each with the date we checked it.</li><li><strong>PAT exemptions</strong> ({PATN}): copied from GOV.UK's list. We don't know which scenarios apply.</li></ul><h2>Order and sponsorship</h2><p>Lists are A–Z by product name, the same for everyone. Sponsored listings are labelled “Sponsored”, shown in a separate box, use rel=\"sponsored\", and never change the order or contents of any list or guide. If we ever use affiliate links, we'll say so next to the link.</p><h2>Errors</h2><p>Spotted a mistake? Contact {contact()}.</p>")
@@ -242,6 +368,6 @@ simple("privacy/","Privacy policy | Waste Tracking Finder",f"How Waste Tracking 
 simple("terms/","Terms of use and sponsorship terms | Waste Tracking Finder",f"Terms of use and sponsored listing terms for Waste Tracking Finder, run by {ENTITY}.","Legal","Terms",
  f"<p class='small'>Last updated {LEGAL_UPDATED}.</p><h2>About these terms</h2><p>These terms apply to your use of Waste Tracking Finder, run by {ENTITY}, a UK sole trader (“we”, “us”). Business address: {ADDRESS}. Contact: {contact()}. By using the site you accept these terms.</p><h2>Using the site</h2><p>Waste Tracking Finder is an independent information site. We're not affiliated with or endorsed by Defra or any regulator, and nothing here is legal or compliance advice. Details come from GOV.UK's public list and vendors and can change, so confirm with GOV.UK or the vendor before you rely on them. See our <a href='../disclaimer/'>disclaimer</a>. You may share the content for personal, non-commercial use with a link back. GOV.UK material is used under the Open Government Licence v3.0.</p><h2>Our liability</h2><p>We provide the site “as is” and don't guarantee it will be accurate, complete or always available. As far as the law allows, we aren't liable for any loss arising from your use of, or reliance on, the site or any site we link to. Nothing in these terms limits liability for death or personal injury caused by negligence, for fraud, or for anything else that can't be limited by law.</p><h2>Sponsorship terms</h2><p><strong>The listing.</strong> A sponsored listing is a clearly labelled “Sponsored” slot. Listings are only for products on GOV.UK's list. We may edit listing text for accuracy, clarity and tone.</p><p><strong>Editorial independence.</strong> Sponsorship never changes the order of any list, our guides or our editorial judgement, and we always label paid placements.</p><p><strong>Price and billing.</strong> £29 a month for each of the first 5 sponsored listings, then £49 a month. The first five sponsors keep the £29 a month price for as long as their listing stays live. Billed monthly in advance through Stripe until you cancel. We don't currently charge VAT. We'll give at least 30 days' notice of any price change.</p><p><strong>Cancelling.</strong> You can cancel at any time by replying to your confirmation email or emailing {contact()}; cancellation takes effect at the end of the paid period. We don't refund partial months, except where the law requires it.</p><p><strong>Refusing or removing listings.</strong> We may refuse any listing, and remove one if the product leaves GOV.UK's list, the information is misleading, or it breaks these terms or the law. If we remove a listing for any reason other than your breach, we'll refund the unused part of the current month.</p><p><strong>Liability for sponsors.</strong> We don't guarantee any level of traffic, clicks or sales. As far as the law allows, our total liability to a sponsor is limited to the fees paid in the three months before the claim.</p><h2>Changes and law</h2><p>We may update these terms and will show the date at the top. These terms are governed by the law of England and Wales.</p>")
 page("404/","Page not found | Waste Tracking Finder","Page not found.",hero("404","Page <em>not found</em>","That page doesn't exist. Try the <a href='/'>software finder</a>."),notfound=True)
-open(f"{ROOT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{COMPARE_LIVE if p.startswith('compare/') else UPDATED}</lastmod></url>" for p in pages)+"</urlset>\n")
+open(f"{ROOT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{COMPARE_LIVE if p.startswith('compare/') else (PERMITS_CHECKED if p=='waste-carrier-permits/' else UPDATED)}</lastmod></url>" for p in pages)+"</urlset>\n")
 open(f"{ROOT}/robots.txt","w").write(("User-agent: *\nDisallow: /\n" if PREVIEW else "User-agent: *\nAllow: /\n")+f"Sitemap: {SITE}/sitemap.xml\n")
 print(f"built {len(pages)} sitemap pages + 404; products {N}, typed {TYPED}, urls {URLS}, prices {PRICED}, PAT {PATN}")
