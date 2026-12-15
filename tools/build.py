@@ -31,25 +31,22 @@ TYPE_SHORT={"Waste management (general)":"waste management","Skip hire":"skip hi
 def short_name(p):
     s=re.sub(r"\s*\(exempt for certain PAT scenarios\)\s*","",p["name"],flags=re.I).strip()
     return s or p["name"]
+# Product page title/description (Tel pack item 10, Matthew yes 14 Dec 2026 23:23 GMT). "price" wording only where the page has a public price.
+# The no-price variant is a proposed variant of the approved wording: held for Snowman and Matthew to confirm.
+TYPE_SITES={"Waste management (general)":"waste management sites","Skip hire":"skip hire businesses","Scrap metal and vehicle dismantling":"scrap metal sites","Weighbridges and weighing":"sites with weighbridges","Agriculture, compost and AD":"agriculture, compost and AD sites","Haulage and transport management":"haulage and transport firms","Field service and job management":"field service businesses"}  # ERP and Other: phrase dropped
 def product_title(p):
     name=short_name(p)
-    for c in (f"{name}: digital waste tracking software – listing, price, website",f"{name}: digital waste tracking software",f"{name}: listing, price, website",f"{name}: software listing",name):
-        if len(c)<=60: return c
+    cands=(f"{name}: price and GOV.UK waste tracking listing",f"{name}: price and GOV.UK listing") if p["price"] else (f"{name}: GOV.UK waste tracking listing",f"{name}: GOV.UK listing")
+    for c in cands+(name,):
+        if len(c)<=65: return c
     return name
 def product_desc(p):
     name=short_name(p)
-    by="" if name.casefold()==p["prov"].casefold() else f" by {p['prov']}"
-    lead=f"{name}{by} is on GOV.UK's Report receipt of waste list."
-    typ=f"Type: {TYPE_SHORT.get(p['tlabel'], p['tlabel'].lower())}."
-    if p["pat"]: typ=typ.rstrip(".")+"; PAT exemption (per GOV.UK)."
-    if p["price"]:
-        pr=p["price"]; price=f"Price: {pr}." if len(pr)<=40 else "Public price listed."
-    else:
-        price="No public price yet."
-    web="Website listed." if p["url"] else "Website not found yet."
-    for c in (f"{lead} {typ} {price} {web}",f"{lead} {price} {web}",f"{lead} Listing with site type, price and website.",lead):
-        if len(c)<=155: return c
-    return lead
+    tail=" See its price where published, and compare it with similar software." if p["price"] else " Compare it with similar software."
+    ph=TYPE_SITES.get(p["tlabel"])
+    for c in ((f"{name} is on GOV.UK's Report receipt of waste list for {ph}."+tail) if ph else None,f"{name} is on GOV.UK's Report receipt of waste list."+tail,f"{name} is on GOV.UK's Report receipt of waste list."):
+        if c and len(c)<=155: return c
+    return f"{name} is on GOV.UK's Report receipt of waste list."
 
 def slugify(s):return re.sub(r"-+","-",re.sub(r"[^a-z0-9]+","-",s.lower().replace("&","and"))).strip("-")
 used=set();P=[]
@@ -59,9 +56,10 @@ for r in rows:
     used.add(s)
     url=r["url"] if r["url"] and r["url_basis"].startswith("hand-checked") else ""
     price=r["public_price"] if r["public_price"] and r["price_note"].startswith(("hand-checked","read from pricing page")) else ""
+    por=(not price) and r["price_note"].lower().startswith("price on request")  # data flag; provenance stays in price_note
     pd=re.search(r"(\d{1,2} \w{3} \d{4})",r["price_note"]);
     t=TMAP.get(r["type_category"]);ts,tl=(t if t else OTHER)
-    P.append(dict(name=r["product"],prov=r["provider"],slug=s,url=url,price=price,pricedate=pd.group(1) if pd else "",pat=r["pat_exemption"]=="yes",tslug=ts,tlabel=tl,typed=bool(t),basis=r["type_basis"]))
+    P.append(dict(name=r["product"],prov=r["provider"],slug=s,url=url,price=price,por=por,pricedate=pd.group(1) if pd else "",pat=r["pat_exemption"]=="yes",tslug=ts,tlabel=tl,typed=bool(t),basis=r["type_basis"]))
 P.sort(key=lambda p:p["name"].lower())
 N=len(P);NPROV=len({p["prov"] for p in P})
 # Sponsors: data/sponsors.json [{"slug":..,"blurb":..,"until":"YYYY-MM-DD"}]. Shown in a separate labelled box; never changes list order.
@@ -105,7 +103,7 @@ def page(path,title,desc,body,ld=None,kind="WebPage",sitemap=True,notfound=False
 def card(p,pre):
     tags=[f"<a class='tag' href='{pre}{p['tslug']}/'>{E(p['tlabel'])}</a>"]
     if p["pat"]:tags.append("<span class='tag pat'>Exempt for certain PAT scenarios (per GOV.UK)</span>")
-    price=f"<p class='price'>{E(p['price'])} <span class='small'>· price checked {p['pricedate']}</span></p>" if p["price"] else "<p class='small'>No public price checked yet.</p>"
+    price=f"<p class='price'>{E(p['price'])} <span class='small'>· price checked {p['pricedate']}</span></p>" if p["price"] else (f"<p class='small'>Price on request <span class='small'>· checked {p['pricedate']}</span></p>" if p["por"] else "<p class='small'>No public price checked yet.</p>")
     site=f"<a href='{p['url']}' rel='nofollow noopener'>Vendor website</a>" if p["url"] else f"<a href='{LIST}'>See GOV.UK's list</a>"
     return f"<article class='card prod' data-type='{p['tslug']}' data-pat='{int(p['pat'])}' data-price='{int(bool(p['price']))}' data-q='{E((p['name']+' '+p['prov']).lower())}'><h3><a href='{pre}software/{p['slug']}/'>{E(p['name'])}</a></h3><p class='small'>by {E(p['prov'])}</p><p>{''.join(tags)}</p>{price}<p class='small'>{site}</p></article>"
 for _s in SP:
@@ -175,7 +173,7 @@ def cmp_links(p,pre):
     return "<p class='small'>Compare side by side: "+", ".join(f"<a href='{pre}compare/{a}-vs-{b}/'>{E(BYSLUG[a]['name'])} vs {E(BYSLUG[b]['name'])}</a>" for a,b in l)+"</p>" if l else ""
 for p in P:
     pre="../../"
-    rows_=[("Product (as on GOV.UK)",E(p["name"])),("Provider (as on GOV.UK)",E(p["prov"])),("On GOV.UK's list",f"Yes, list updated {dtxt(LIST_DATE)}: <a href='{LIST}'>see GOV.UK</a>"),("PAT exemption","GOV.UK marks it “exempt for certain PAT scenarios”. Ask the provider which scenarios." if p["pat"] else "None shown on GOV.UK's list"),("Site type (our reading)",f"<a href='{pre}{p['tslug']}/'>{E(p['tlabel'])}</a>"),("Public price",f"{E(p['price'])} (price checked {p['pricedate']}, as shown on the vendor's site, VAT as stated)" if p["price"] else "Not checked yet. Ask the provider."),("Website",f"<a href='{p['url']}' rel='nofollow noopener'>{E(p['url'])}</a> (hand-checked; may be the provider's company site)" if p["url"] else f"Not found yet. Find the provider on <a href='{LIST}'>GOV.UK's list</a>.")]
+    rows_=[("Product (as on GOV.UK)",E(p["name"])),("Provider (as on GOV.UK)",E(p["prov"])),("On GOV.UK's list",f"Yes, list updated {dtxt(LIST_DATE)}: <a href='{LIST}'>see GOV.UK</a>"),("PAT exemption","GOV.UK marks it “exempt for certain PAT scenarios”. Ask the provider which scenarios." if p["pat"] else "None shown on GOV.UK's list"),("Site type (our reading)",f"<a href='{pre}{p['tslug']}/'>{E(p['tlabel'])}</a>"),("Public price",f"{E(p['price'])} (price checked {p['pricedate']}, as shown on the vendor's site, VAT as stated)" if p["price"] else (f"Price on request (vendor's site, checked {p['pricedate']})" if p["por"] else "Not checked yet. Ask the provider.")),("Website",f"<a href='{p['url']}' rel='nofollow noopener'>{E(p['url'])}</a> (hand-checked; may be the provider's company site)" if p["url"] else f"Not found yet. Find the provider on <a href='{LIST}'>GOV.UK's list</a>.")]
     tbl="".join(f"<tr><th scope='row'>{a}</th><td>{b}</td></tr>" for a,b in rows_)
     ld={"@context":"https://schema.org","@type":"SoftwareApplication","name":p["name"],"applicationCategory":"BusinessApplication","publisher":{"@type":"Organization","name":p["prov"]},**({"url":p["url"]} if p["url"] else {})}
     page(f"software/{p['slug']}/",product_title(p),product_desc(p),
@@ -183,7 +181,7 @@ for p in P:
 for a,b,na,nb,why in CMP:
     pa,pb=BYSLUG[a],BYSLUG[b];pre="../../"
     def facts(p):
-        return [("Provider (as on GOV.UK)",E(p["prov"])),("On GOV.UK's list",f"Yes, list updated {dtxt(LIST_DATE)}"),("PAT exemption","Marked “exempt for certain PAT scenarios” on GOV.UK" if p["pat"] else "None shown on GOV.UK's list"),("Site type (our reading)",E(p["tlabel"])),("Public price",f"{E(p['price'])} (checked {p['pricedate']}, VAT as stated)" if p["price"] else "No public price found yet. Ask the provider."),("Website",f"<a href='{VN[p['slug']][0]}' rel='nofollow noopener'>{E(VN[p['slug']][0])}</a>" if p["url"] or p["slug"]=="cyrus-tms" else "Not found yet")]
+        return [("Provider (as on GOV.UK)",E(p["prov"])),("On GOV.UK's list",f"Yes, list updated {dtxt(LIST_DATE)}"),("PAT exemption","Marked “exempt for certain PAT scenarios” on GOV.UK" if p["pat"] else "None shown on GOV.UK's list"),("Site type (our reading)",E(p["tlabel"])),("Public price",f"{E(p['price'])} (checked {p['pricedate']}, VAT as stated)" if p["price"] else (f"Price on request (checked {p['pricedate']})" if p["por"] else "No public price found yet. Ask the provider.")),("Website",f"<a href='{VN[p['slug']][0]}' rel='nofollow noopener'>{E(VN[p['slug']][0])}</a>" if p["url"] or p["slug"]=="cyrus-tms" else "Not found yet")]
     fa,fb=facts(pa),facts(pb)
     tbl="".join(f"<tr><th scope='row'>{x[0]}</th><td>{x[1]}</td><td>{y[1]}</td></tr>" for x,y in zip(fa,fb))
     def notes(p):
