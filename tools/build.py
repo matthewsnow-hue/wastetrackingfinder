@@ -135,6 +135,39 @@ page("software/","All digital waste tracking software, A–Z | Waste Tracking Fi
 TYPE_NOTE={"skip-hire":"Carry waste for other people? Registration is being replaced by permits and registered exemptions in England. <a href='../waste-carrier-permits/'>See the guide</a>.",
  "haulage-transport":"Carry waste for other people? Registration is being replaced by permits and registered exemptions in England. <a href='../waste-carrier-permits/'>See the guide</a>.",
  "scrapyards-metal":"Using a waste exemption for scrap metal, tyres or vehicle parts? Some are being withdrawn on 6 April 2027, per <a href='https://www.gov.uk/government/publications/waste-exemptions-how-to-choose-register-and-pay/waste-exemptions-new-rules-from-january-2027'>GOV.UK</a>. <a href='../waste-carrier-permits/#exemptions'>More on our permits guide</a>."}
+# Buyer's guide on /waste-management-general/ (Matthew yes 15 Dec 2026 00:11 GMT, card t1826s9489). Wording exactly as approved in draft.md; do not edit without a new yes.
+BUYERS_JUMP="<p><a href='#buyers-guide'>Choosing software? Read the buyer's guide below</a></p>"
+BUYERS_GUIDE=("<section class='wrap narrow prose'><h2 id='buyers-guide'>Choosing digital waste tracking software</h2>"
+ "<p>This page lists 122 products we have classed as general waste management software, A to Z. Site type is our own reading, not a GOV.UK category.</p>"
+ "<h3>Questions to ask a vendor</h3><ul>"
+ "<li><strong>Sites and users.</strong> How many sites and users does the price cover, and what does an extra site or user cost?</li>"
+ "<li><strong>Weighbridge and drivers.</strong> Does it link to your weighbridge? Is there an app for drivers or site staff, and does it work without a signal?</li>"
+ "<li><strong>Integrations.</strong> Does it connect to the systems you already use, such as accounts or job management?</li>"
+ "<li><strong>Defra's service.</strong> How does it send records to Defra's Report receipt of waste service, using the API code GOV.UK says each organisation gets?</li>"
+ "<li><strong>PAT scenarios.</strong> Which of Defra's Production Approval Test (PAT) scenarios does it support? GOV.UK says providers must make clear which scenarios their software does not support.</li>"
+ "<li><strong>Pricing.</strong> Is it charged per month, per user, per site or per load? Is VAT included? Is there a contract term, a setup fee or a free trial?</li>"
+ "<li><strong>Leaving and support.</strong> Can you export your records if you leave, and what support is included?</li></ul>"
+ "<h3>Prices we have checked</h3>"
+ "<p>We have checked a published price for 33 of the 122 products on this page. These are vendor-published prices, as shown on each vendor's own website when we read it: 20 on 4 Nov 2026, 6 on 16 Nov 2026, 6 on 14 Dec 2026 and 1 on 19 Oct 2026.</p><ul>"
+ "<li>4 of the 33 have a free plan or free core use.</li>"
+ "<li>Of the 28 with a paid price in pounds, the lowest starting price is £12 a month. The typical starting price (the median) is about £43.50 a month, midway between £39.99 and £47.</li>"
+ "<li>Starting prices are not like for like. Some are per user or per site, some are launch or founding prices, and VAT is not always stated.</li>"
+ "<li>One product lists its price in South African rand, so it is left out of these figures.</li></ul>"
+ "<p>Check the vendor's own page for the current price.</p>"
+ "<h3>Searching and filtering</h3>"
+ "<p>This page has a search box for product and provider names. The <a href='/'>home page</a> has the filters:</p><ul>"
+ "<li><strong>Site type.</strong> Eight site types, including this one.</li>"
+ "<li><strong>Exempt for certain PAT scenarios.</strong> Three products on this page carry this note from GOV.UK.</li>"
+ "<li><strong>Public price shown.</strong></li></ul>"
+ "<p>Other site type pages may also fit, such as <a href='/weighbridges/'>weighbridges and weighing</a> (17) or <a href='/haulage-transport/'>haulage and transport management</a> (7). 72 products are <a href='/other-not-yet-categorised/'>not yet categorised</a>. <a href='/compare/wastrio-vs-checkwright/'>Wastrio vs Checkwright</a> compares two products on this page side by side.</p>"
+ "<h3>What the rules say</h3><ul>"
+ f"<li>Permitted or licensed waste receiving sites in England and Wales must report digitally from 1 October 2026. In Scotland and Northern Ireland this starts on 1 January 2027. <a href='{LIST}/{LIST.rsplit('/',1)[1]}'>GOV.UK: choose a software provider</a></li>"
+ f"<li>Records must be submitted \"within 2 working days (excluding weekends and bank holidays), starting on the day after you receive the waste.\" <a href='{CHECK}'>GOV.UK: check if you need to report</a></li>"
+ f"<li>You can use software linked to Defra's API, Defra's spreadsheet, or both. <a href='{RRW}'>GOV.UK: Report receipt of waste</a></li>"
+ f"<li>\"The service costs £26 per year for each organisation on your account.\" The first payment is due by 31 January 2027. <a href='{RRW}'>GOV.UK: Report receipt of waste</a></li></ul>"
+ "<h3>About GOV.UK's list</h3>"
+ f"<p>GOV.UK says the providers on its list \"have self-certified that their software complies with the digital waste tracking requirements\". It adds: \"Buying software is at your own risk.\" <a href='{LIST}/{LIST.rsplit('/',1)[1]}'>GOV.UK: choose a software provider</a></p>"
+ "<p>This is general information, not legal advice. Check your duties with your regulator.</p></section>")
 for k,s,l in TYPES+[(None,)+OTHER]:
     sub=[p for p in P if p["tslug"]==s]
     if not sub:continue
@@ -143,7 +176,7 @@ for k,s,l in TYPES+[(None,)+OTHER]:
     ctitle=next(c for c in (f"{l} software for digital waste tracking",f"{l} digital waste tracking software",f"{l} waste tracking software",f"{l} software list") if len(c)<=60)
     cdesc=next(c for c in (f"{len(sub)} {ll} products on GOV.UK's Report receipt of waste software list, A–Z, with price and website where we have checked them.",f"{len(sub)} {ll} products on GOV.UK's Report receipt of waste list, A–Z, with price and website where checked.") if len(c)<=155)
     page(f"{s}/",ctitle,cdesc,
-     hero("Site type",E(l),f"{len(sub)} of the {N} products on GOV.UK's list. {note}")+(f"<section class='wrap narrow'><p class='small'>{TYPE_NOTE[s]}</p></section>" if s in TYPE_NOTE else "")+f"<section class='wrap'>{sponsor_box('../',s)}{finder('../',sub,False)}</section>",ld=itemlist(sub,l),kind="CollectionPage")
+     (lambda h:h.replace("</p></section>","</p>"+BUYERS_JUMP+"</section>",1) if s=="waste-management-general" else h)(hero("Site type",E(l),f"{len(sub)} of the {N} products on GOV.UK's list. {note}"))+(f"<section class='wrap narrow'><p class='small'>{TYPE_NOTE[s]}</p></section>" if s in TYPE_NOTE else "")+f"<section class='wrap'>{sponsor_box('../',s)}{finder('../',sub,False)}</section>"+(BUYERS_GUIDE if s=="waste-management-general" else ""),ld=itemlist(sub,l),kind="CollectionPage")
 # ---- Comparison pages (X vs Y). Facts: data/dataset.csv fields + short, attributed notes from each vendor's own public page (read 22 Nov 2026). No ranking, no sponsorship influence.
 CMP_READ="22 Nov 2026"
 VN={ # slug -> (clean source url, [notes: what the vendor's own page says])
@@ -212,7 +245,8 @@ guide("what-is-digital-waste-tracking/","What is digital waste tracking? Dates a
  q("If you receive waste in England or Wales, you must use the service from 1 October 2026.",CHECK,"Digital waste tracking: check if you need to report the waste you receive")+
  "<h2>How fast</h2>"+q("You must submit records within 2 working days (excluding weekends and bank holidays), starting on the day after you receive the waste.",CHECK,"Digital waste tracking: check if you need to report the waste you receive")+
  "<h2>Paper notes carry on for now</h2>"+q("This means you must continue to complete waste transfer notes, Annex VII forms and hazardous waste consignment notes (where required).",CHECK,"Digital waste tracking: check if you need to report the waste you receive")+
- "<h2>Timeline</h2><ul><li>1 Oct 2026: receiving sites in England and Wales (in force).</li><li>1 Jan 2027: receiving sites in Scotland and Northern Ireland. <a href='../scotland-ni-1-january-2027/'>Guide</a></li><li>31 Jan 2027: first £26 service charge due. <a href='../report-receipt-of-waste/'>Guide</a></li><li>Expected July 2027: carrier, broker and dealer registration in England starts being replaced by permits and registered exemptions. This is separate from digital waste tracking. <a href='../waste-carrier-permits/'>Guide</a></li><li>Oct 2027: carriers, brokers and dealers, <strong>is a plan, not a legal duty yet</strong>. <a href='../carriers-brokers-dealers-2027/'>Guide</a></li></ul>")
+ "<h2>Timeline</h2><ul><li>1 Oct 2026: receiving sites in England and Wales (in force).</li><li>1 Jan 2027: receiving sites in Scotland and Northern Ireland. <a href='../scotland-ni-1-january-2027/'>Guide</a></li><li>31 Jan 2027: first £26 service charge due. <a href='../report-receipt-of-waste/'>Guide</a></li><li>Expected July 2027: carrier, broker and dealer registration in England starts being replaced by permits and registered exemptions. This is separate from digital waste tracking. <a href='../waste-carrier-permits/'>Guide</a></li><li>Oct 2027: carriers, brokers and dealers, <strong>is a plan, not a legal duty yet</strong>. <a href='../carriers-brokers-dealers-2027/'>Guide</a></li></ul>"
+ "<p>Choosing software for a general waste management business? Read our <a href='/waste-management-general/#buyers-guide'>buyer's guide to waste management software</a>.</p>")
 guide("report-receipt-of-waste/","Report receipt of waste: API or spreadsheet, and the £26 charge | Waste Tracking Finder","How to send data to the Report receipt of waste service by software (API) or spreadsheet, and the £26 a year charge due 31 January 2027.","Guide","Report receipt of waste: <em>API or spreadsheet</em>",
  q("You do not have to choose one method – you can submit your data using a combination of the API and spreadsheet.",RRW,"Report receipt of waste")+
  "<h2>Software (API)</h2>"+q("If you want to use the API , your organisation must have waste specific software. Your software provider will need to connect it to Defra ’s Receipt of Waste API .".replace(" ,",",").replace(" ’","’").replace(" .","."),RRW,"Report receipt of waste")+f"<p>That's the list this site covers: <a href='../'>all {N} products</a>.</p>"+
